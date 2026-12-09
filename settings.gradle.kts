@@ -12,6 +12,5 @@ dependencyResolutionManagement {
         mavenCentral()
     }
 }
-
-rootProject.name = "nexus-remote"
+rootProject.name = "NEXUS-Remote"
 include(":shared", ":controller", ":client")
