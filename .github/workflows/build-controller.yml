@@ -1,35 +1,42 @@
-name: Build Controller
+name: Build Controller APK
 
 on:
   push:
-  pull_request:
+    branches: [main]
+    paths:
+      - "controller/**"
+      - "shared/**"
+      - "*.gradle.kts"
+      - "gradle.properties"
+      - ".github/workflows/build-controller.yml"
   workflow_dispatch:
+
+permissions:
+  contents: read
 
 jobs:
   build:
     runs-on: ubuntu-latest
-    env:
-      # Opsional. Kosongkan jika belum punya server TURN.
-      NEXUS_TURN_URL: ${{ secrets.NEXUS_TURN_URL }}
-      NEXUS_TURN_USER: ${{ secrets.NEXUS_TURN_USER }}
-      NEXUS_TURN_PASS: ${{ secrets.NEXUS_TURN_PASS }}
     steps:
-      - uses: actions/checkout@v4
+      - name: Checkout
+        uses: actions/checkout@v4
 
-      - uses: actions/setup-java@v4
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          java-version: "17"
 
-      - uses: gradle/actions/setup-gradle@v4
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Controller
+        run: gradle :controller:assembleDebug
+
+      - name: Upload Controller APK
+        uses: actions/upload-artifact@v4
         with:
-          gradle-version: 8.11.1
-
-      - name: Build debug APK
-        run: gradle :controller:assembleDebug --stacktrace
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: nexus-controller-debug-apk
+          name: nexus-controller-debug
           path: controller/build/outputs/apk/debug/*.apk
           if-no-files-found: error
+          retention-days: 14
